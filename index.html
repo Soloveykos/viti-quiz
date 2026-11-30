@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17211d">
+    <meta
+      name="description"
+      content="Інтерактивний тренажер для підготовки до тестування L-1A та L-1B."
+    >
+    <title>Тренажер L-1A / L-1B — ВІТІ</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="questions.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти до основного вмісту</a>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Тренажер L-1A / L-1B — головна">
+        <span class="brand-mark" aria-hidden="true">В</span>
+        <span>ВІТІ <span class="brand-divider">/</span> ТРЕНАЖЕР</span>
+      </a>
+      <span class="header-note">Навчайся. Перевіряй себе.</span>
+    </header>
+
+    <main id="main" class="page-shell">
+      <div id="storage-notice" class="notice notice-error" role="status" hidden></div>
+
+      <section id="menu-screen" class="screen" aria-labelledby="page-title">
+        <div class="hero">
+          <p class="eyebrow">Навчальна платформа</p>
+          <h1 id="page-title">Підготовка до тестування <span>L-1A / L-1B</span></h1>
+          <p class="hero-copy">
+            Обери набір запитань, щоб пройти тренування. Після кожної відповіді
+            побачиш пояснення та правильний варіант.
+          </p>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Твій маршрут</p>
+            <h2>Обери набір</h2>
+          </div>
+          <p class="section-meta">80 запитань · 4 набори</p>
+        </div>
+        <div id="block-list" class="block-grid"></div>
+
+        <section class="study-panel" aria-labelledby="study-title">
+          <div class="study-copy">
+            <p class="eyebrow">Перевір знання</p>
+            <h2 id="study-title">Готовий до іспиту?</h2>
+            <p>Усі 80 запитань з усіх чотирьох наборів у випадковому порядку.</p>
+          </div>
+          <div class="study-actions">
+            <button id="exam-button" class="button button-primary" type="button">
+              Іспит · 80 запитань
+            </button>
+            <button id="mistakes-button" class="button button-secondary" type="button" disabled>
+              Робота над помилками <span id="mistakes-count" class="count-pill">0</span>
+            </button>
+          </div>
+        </section>
+
+        <fieldset class="settings">
+          <legend>Налаштування тренування</legend>
+          <label class="toggle">
+            <input id="shuffle-answers" type="checkbox" checked>
+            <span class="toggle-control" aria-hidden="true"></span>
+            <span>Перемішувати варіанти відповідей</span>
+          </label>
+          <label class="toggle">
+            <input id="shuffle-questions" type="checkbox" checked>
+            <span class="toggle-control" aria-hidden="true"></span>
+            <span>Перемішувати порядок запитань</span>
+          </label>
+        </fieldset>
+      </section>
+
+      <section id="quiz-screen" class="screen" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-topbar">
+          <div>
+            <p class="eyebrow">Поточний набір</p>
+            <h1 id="quiz-title"></h1>
+          </div>
+          <button id="exit-button" class="button button-quiet" type="button">До меню</button>
+        </div>
+        <div
+          id="progress-track"
+          class="progress-track"
+          role="progressbar"
+          aria-label="Прогрес тестування"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span id="progress-fill" class="progress-fill"></span>
+        </div>
+        <div class="quiz-meta">
+          <p id="question-count" class="question-count"></p>
+          <p id="score-count" class="score-count"></p>
+        </div>
+
+        <article class="question-card">
+          <p class="question-label">Запитання</p>
+          <h2 id="question-text" tabindex="-1"></h2>
+          <div id="question-image" class="question-image" hidden></div>
+          <div id="answer-list" class="answer-list" role="group" aria-label="Варіанти відповіді"></div>
+          <div id="answer-feedback" class="answer-feedback" aria-live="polite" hidden>
+            <p id="feedback-heading" class="feedback-heading"></p>
+            <p id="feedback-copy" class="feedback-copy"></p>
+          </div>
+          <button id="next-button" class="button button-primary next-button" type="button" hidden>
+            Наступне питання <span aria-hidden="true">→</span>
+          </button>
+        </article>
+        <p class="keyboard-hint">Після відповіді натисни Enter або Пробіл, щоб продовжити.</p>
+      </section>
+
+      <section id="results-screen" class="screen" aria-labelledby="results-title" hidden>
+        <div class="results-card">
+          <p class="eyebrow">Тренування завершено</p>
+          <h1 id="results-title">Твій результат</h1>
+          <p id="result-grade" class="result-grade"></p>
+          <p id="result-score" class="result-score"></p>
+          <p id="result-context" class="result-context"></p>
+          <div class="results-actions">
+            <button id="retry-button" class="button button-primary" type="button">Пройти ще раз</button>
+            <button id="results-mistakes-button" class="button button-secondary" type="button">
+              Пройти тільки помилки
+            </button>
+            <button id="results-menu-button" class="button button-quiet" type="button">
+              Повернутися до меню
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <span>Тренажер для самостійної підготовки</span>
+      <span>Прогрес зберігається у цьому браузері</span>
+    </footer>
+  </body>
+</html>
