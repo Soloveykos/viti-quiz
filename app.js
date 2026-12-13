@@ -26,6 +26,12 @@ const blocks = [
     title: "Фаховий курс L-1B",
     subtitle: "Варіант 2 · зв’язок та ІТ",
   },
+  {
+    id: "comprehensive-30",
+    source: "5. Комплексна підготовка — 30 тестів",
+    title: "Комплексна підготовка",
+    subtitle: "30 запитань · тактика, озброєння, РХБ, МГП, зв'язок",
+  },
 ];
 
 const elements = {
@@ -111,12 +117,18 @@ function showStorageNotice(message) {
 }
 
 function validateQuestionData() {
-  if (!Array.isArray(QUESTIONS_DATA) || QUESTIONS_DATA.length !== 80) {
-    throw new Error("База запитань має містити 80 записів.");
+  // Merge all question sets
+  const allQuestions = [...QUESTIONS_DATA];
+  if (typeof QUESTIONS_1_30 !== 'undefined' && Array.isArray(QUESTIONS_1_30)) {
+    allQuestions.push(...QUESTIONS_1_30);
+  }
+
+  if (allQuestions.length < 80) {
+    throw new Error("База запитань має містити щонайменше 80 записів.");
   }
 
   const ids = new Set();
-  for (const question of QUESTIONS_DATA) {
+  for (const question of allQuestions) {
     if (
       !Number.isInteger(question.id) ||
       ids.has(question.id) ||
@@ -134,11 +146,14 @@ function validateQuestionData() {
   }
 
   for (const block of blocks) {
-    const count = QUESTIONS_DATA.filter((question) => question.block === block.source).length;
-    if (count !== 20) {
-      throw new Error(`Набір «${block.title}, ${block.subtitle}» має містити 20 запитань; знайдено ${count}.`);
+    const count = allQuestions.filter((question) => question.block === block.source).length;
+    if (count === 0) {
+      throw new Error(`Набір «${block.title}, ${block.subtitle}» не містить запитань.`);
     }
   }
+
+  // Replace global QUESTIONS_DATA with merged data
+  window.QUESTIONS_DATA = allQuestions;
 }
 
 function shuffle(items) {
