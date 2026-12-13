@@ -69,6 +69,7 @@ const elements = {
 let progress = loadProgress();
 let activeRun = null;
 let lastRun = null;
+let questionBank = [];
 
 function emptyProgress() {
   return { mistakes: [], bestScores: {} };
@@ -117,11 +118,10 @@ function showStorageNotice(message) {
 }
 
 function validateQuestionData() {
-  // Merge all question sets
-  const allQuestions = [...QUESTIONS_DATA];
-  if (typeof QUESTIONS_1_30 !== 'undefined' && Array.isArray(QUESTIONS_1_30)) {
-    allQuestions.push(...QUESTIONS_1_30);
+  if (typeof QUESTIONS_1_30 === "undefined" || !Array.isArray(QUESTIONS_1_30)) {
+    throw new Error("Не вдалося завантажити запитання комплексної підготовки.");
   }
+  const allQuestions = [...QUESTIONS_DATA, ...QUESTIONS_1_30];
 
   if (allQuestions.length < 80) {
     throw new Error("База запитань має містити щонайменше 80 записів.");
@@ -152,8 +152,7 @@ function validateQuestionData() {
     }
   }
 
-  // Replace global QUESTIONS_DATA with merged data
-  window.QUESTIONS_DATA = allQuestions;
+  return allQuestions;
 }
 
 function shuffle(items) {
@@ -199,7 +198,7 @@ function renderBlocks() {
     subtitle.className = "block-card-subtitle";
     subtitle.textContent = block.subtitle;
     card.append(top, title, subtitle);
-    card.addEventListener("click", () => startRun(block.title, block.subtitle, QUESTIONS_DATA.filter((q) => q.block === block.source), block.id));
+    card.addEventListener("click", () => startRun(block.title, block.subtitle, questionBank.filter((q) => q.block === block.source), block.id));
     elements.blockList.append(card);
   }
 
@@ -361,13 +360,13 @@ function finishRun() {
 }
 
 function startExam() {
-  const questions = shuffle(QUESTIONS_DATA);
+  const questions = shuffle(questionBank);
   startRun("Іспит", `${questions.length} випадкових запитань`, questions, null, "exam");
 }
 
 function startMistakesRun() {
   const mistakeIds = new Set(progress.mistakes);
-  const mistakes = QUESTIONS_DATA.filter((question) => mistakeIds.has(question.id));
+  const mistakes = questionBank.filter((question) => mistakeIds.has(question.id));
   startRun("Робота над помилками", `${mistakes.length} запитань`, mistakes, null, "mistakes");
 }
 
@@ -402,7 +401,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 try {
-  validateQuestionData();
+  questionBank = validateQuestionData();
   renderBlocks();
 } catch (error) {
   showStorageNotice(`Не вдалося завантажити тренажер: ${error.message}`);
